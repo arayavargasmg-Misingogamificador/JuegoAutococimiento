@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misingo Gamificados Pro</title>
+  <style>
+    :root {
+      --mint: #9ff4da;
+      --mint-2: #6fe8bf;
+      --lav: #d9b8ff;
+      --lav-2: #b684f4;
+      --dark-bg-1: #09111f;
+      --dark-bg-2: #111d33;
+      --dark-panel: rgba(10, 17, 31, 0.82);
+      --dark-panel-2: rgba(17, 29, 51, 0.84);
+      --dark-text: #f5f7fc;
+      --dark-muted: #c0cae0;
+      --light-bg-1: #eef8f5;
+      --light-bg-2: #f7f0ff;
+      --light-panel: rgba(255, 255, 255, 0.78);
+      --light-panel-2: rgba(247, 240, 255, 0.78);
+      --light-text: #1b2435;
+      --light-muted: #51607a;
+      --border-dark: rgba(255,255,255,0.1);
+      --border-light: rgba(70, 92, 130, 0.12);
+      --shadow: 0 20px 60px rgba(0,0,0,.18);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --transition: 260ms ease;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      font-family: Inter, Arial, sans-serif;
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    body.dark {
+      color: var(--dark-text);
+      background: linear-gradient(135deg, var(--dark-bg-1), var(--dark-bg-2));
+    }
+
+    body.light {
+      color: var(--light-text);
+      background: linear-gradient(135deg, var(--light-bg-1), var(--light-bg-2));
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shell {
+      width: min(1240px, 100%);
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    body.dark .shell {
+      background: linear-gradient(180deg, rgba(8,14,27,.72), rgba(10,16,28,.90));
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 0 50px rgba(111, 232, 191, .08), 0 0 60px rgba(182, 132, 244, .10), var(--shadow);
+    }
+
+    body.light .shell {
+      background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(247,240,255,.86));
+      border: 1px solid var(--border-light);
+      box-shadow: 0 0 50px rgba(111, 232, 191, .09), 0 0 60px rgba(182, 132, 244, .10), var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 24px;
+      border-bottom: 1px solid;
+    }
+
+    body.dark .topbar {
+      background: linear-gradient(90deg, rgba(182, 132, 244, 0.10), rgba(111, 232, 191, 0.08));
+      border-color: var(--border-dark);
+    }
+
+    body.light .topbar {
+      background: linear-gradient(90deg, rgba(182, 132, 244, 0.12), rgba(111, 232, 191, 0.12));
+      border-color: var(--border-light);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .brand h1 span { color: var(--mint); }
+
+    .brand p {
+      margin: 8px 0 0;
+      font-size: 1rem;
+    }
+
+    body.dark .brand p { color: var(--dark-muted); }
+    body.light .brand p { color: var(--light-muted); }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: .93rem;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    body.dark .pill {
+      background: rgba(255,255,255,.05);
+      border-color: var(--border-dark);
+      color: var(--dark-text);
+    }
+
+    body.light .pill {
+      background: rgba(255,255,255,.60);
+      border-color: var(--border-light);
+      color: var(--light-text);
+    }
+
+    .pill.mint { color: var(--mint-2); }
+    .pill.lav { color: var(--lav-2); }
+
+    .main {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: 720px;
+    }
+
+    .sidebar {
+      padding: 22px;
+      border-right: 1px solid;
+    }
+
+    body.dark .sidebar { border-color: var(--border-dark); }
+    body.light .sidebar { border-color: var(--border-light); }
+
+    .panel-title {
+      margin: 0 0 14px;
+      text-transform: uppercase;
+      font-size: 1rem;
+      letter-spacing: .04em;
+      color: var(--lav);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid;
+      margin-bottom: 12px;
+    }
+
+    body.dark .progress-track {
+      background: rgba(255,255,255,.05);
+      border-color: var(--border-dark);
+    }
+
+    body.light .progress-track {
+      background: rgba(98, 118, 153, .08);
+      border-color: var(--border-light);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--lav-2), var(--mint-2));
+      border-radius: 999px;
+      transition: width .35s ease;
+    }
+
+    .meta {
+      line-height: 1.6;
+      margin-bottom: 18px;
+      min-height: 74px;
+      font-size: .98rem;
+    }
+
+    body.dark .meta { color: var(--dark-muted); }
+    body.light .meta { color: var(--light-muted); }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      transition: transform .15s ease, opacity .15s ease, background var(--transition), color var(--transition);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--lav), var(--lav-2));
+      color: #171a24;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--mint), var(--mint-2));
+      color: #171a24;
+    }
+
+    .btn-neutral {
+      border: 1px solid;
+    }
+
+    body.dark .btn-neutral {
+      background: rgba(255,255,255,.05);
+      border-color: var(--border-dark);
+      color: var(--dark-text);
+    }
+
+    body.light .btn-neutral {
+      background: rgba(255,255,255,.68);
+      border-color: var(--border-light);
+      color: var(--light-text);
+    }
+
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .flip-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      perspective: 1000px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      min-width: 0;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform .7s ease;
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      border-radius: 14px;
+      backface-visibility: hidden;
+      border: 1px solid;
+      overflow: hidden;
+      user-select: none;
+      font-weight: 800;
+      line-height: 1.15;
+      transition: background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .face::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-top: 16px solid transparent;
+      border-right: 16px solid var(--lav);
+      border-bottom: 16px solid var(--mint);
+      opacity: 0.95;
+    }
+
+    body.dark .face.front {
+      background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      color: var(--lav);
+      border-color: var(--border-dark);
+    }
+
+    body.light .face.front {
+      background: linear-gradient(135deg, rgba(255,255,255,.90), rgba(243, 248, 247, .92));
+      color: #7751b8;
+      border-color: var(--border-light);
+    }
+
+    body.dark .face.back {
+      background: linear-gradient(135deg, rgba(182,132,244,.22), rgba(111,232,191,.18));
+      color: var(--mint);
+      border-color: var(--border-dark);
+    }
+
+    body.light .face.back {
+      background: linear-gradient(135deg, rgba(217,184,255,.52), rgba(159,244,218,.48));
+      color: #126e58;
+      border-color: var(--border-light);
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+      font-size: .72rem;
+      padding: 10px;
+    }
+
+    .face.front {
+      font-size: .75rem;
+    }
+
+    .flip-card.active .face.front,
+    .flip-card.active .face.back {
+      box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 0 18px rgba(182,132,244,.20);
+    }
+
+    .stage {
+      padding: 22px;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .hero {
+      width: 100%;
+      border-radius: 26px;
+      border: 1px solid;
+      padding: 28px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      min-height: 610px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.dark .hero {
+      background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-color: var(--border-dark);
+    }
+
+    body.light .hero {
+      background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(247,240,255,.70));
+      border-color: var(--border-light);
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(30px);
+      opacity: .35;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 220px;
+      height: 220px;
+      top: -40px;
+      right: -30px;
+      background: rgba(182,132,244,.35);
+    }
+
+    .hero::after {
+      width: 180px;
+      height: 180px;
+      bottom: -30px;
+      left: -20px;
+      background: rgba(111,232,191,.26);
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 10px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      border: 1px solid;
+    }
+
+    body.dark .tag {
+      background: rgba(255,255,255,.06);
+      border-color: var(--border-dark);
+      color: var(--mint);
+    }
+
+    body.light .tag {
+      background: rgba(255,255,255,.70);
+      border-color: var(--border-light);
+      color: #16856b;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: clamp(2.2rem, 4.5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.08;
+      max-width: 850px;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+    }
+
+    .stage-title.area {
+      color: var(--lav);
+    }
+
+    .stage-title.question {
+      color: var(--mint);
+    }
+
+    body.light .stage-title.area { color: #8660cb; }
+    body.light .stage-title.question { color: #17876e; }
+
+    .stage-copy {
+      max-width: 760px;
+      margin: 18px auto 0;
+      line-height: 1.65;
+      font-size: 1.06rem;
+    }
+
+    body.dark .stage-copy { color: var(--dark-muted); }
+    body.light .stage-copy { color: var(--light-muted); }
+
+    .helper-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .helper-chip {
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid;
+      font-size: .95rem;
+    }
+
+    body.dark .helper-chip {
+      background: rgba(255,255,255,.05);
+      border-color: var(--border-dark);
+      color: var(--dark-muted);
+    }
+
+    body.light .helper-chip {
+      background: rgba(255,255,255,.62);
+      border-color: var(--border-light);
+      color: var(--light-muted);
+    }
+
+    @media (max-width: 980px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid;
+      }
+
+      body.dark .sidebar { border-color: var(--border-dark); }
+      body.light .sidebar { border-color: var(--border-light); }
+
+      .hero {
+        min-height: 460px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 12px; }
+      .topbar, .sidebar, .stage { padding: 16px; }
+      .flip-grid { gap: 8px; }
+      .face.front { font-size: .65rem; }
+      .face.back { font-size: .62rem; }
+      .toolbar { justify-content: flex-start; }
+      .brand p { font-size: .92rem; }
+      .stage-title { font-size: 2rem; }
+      .hero { min-height: 380px; padding: 20px; }
+    }
+  </style>
+</head>
+<body class="dark">
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app">
+    <div class="shell">
+      <div class="topbar">
+        <div class="brand">
+          <h1>Misingo <span>Gamificados</span></h1>
+          <p>25 áreas aleatorias, preguntas sin repetición y experiencia visual inmersiva.</p>
+        </div>
+        <div class="toolbar">
+          <div class="pill lav" id="statusPill">Estado: listo</div>
+          <div class="pill mint" id="progressPill">Progreso: 0/25</div>
+          <button class="btn-neutral" id="themeBtn">Modo claro</button>
+        </div>
+      </div>
+
+      <div class="main">
+        <aside class="sidebar">
+          <h2 class="panel-title">Áreas del juego</h2>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="meta" id="metaText">Haz clic en una tarjeta. Primero se mostrará el área a la derecha. Haz clic otra vez en la misma tarjeta para voltearla y revelar su pregunta.</div>
+
+          <div class="controls">
+            <button class="btn-primary" id="shuffleBtn">Mezclar tarjetas</button>
+            <button class="btn-secondary" id="resetBtn">Reiniciar</button>
+          </div>
+
+          <div class="flip-grid" id="flipGrid"></div>
+        </aside>
+
+        <section class="stage">
+          <div class="hero">
+            <div>
+              <div class="tag" id="tagText">Área</div>
+              <h2 class="stage-title area" id="stageTitle">Selecciona una tarjeta del panel izquierdo</h2>
+              <p class="stage-copy" id="stageCopy">Las 25 tarjetas contienen las áreas de tu imagen original. Al primer clic verás el área en este panel. Al segundo clic sobre esa misma tarjeta, se volteará y aparecerá su pregunta correspondiente.</p>
+              <div class="helper-row">
+                <div class="helper-chip">Lavanda + verde menta</div>
+                <div class="helper-chip">Modo claro y oscuro</div>
+                <div class="helper-chip">Fondo interactivo</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cards = [
+      { area: 'Área espiritual · Valores', question: '¿Tienes claramente definidos tus valores?' },
+      { area: 'Área social · Trabajo en equipo', question: '¿Trabajas en equipo de manera efectiva, colaborando con otros para lograr objetivos comunes?' },
+      { area: 'Área social · Escucha', question: '¿Entregas tu escucha activa y permites que los demás se expresen sin interrumpir?' },
+      { area: 'Área emocional · Autoconocimiento emocional', question: '¿Identificas y comprendes tus emociones?' },
+      { area: 'Área espiritual · Autocompasión', question: '¿Te tratas con amabilidad y comprensión incluso cuando cometes errores?' },
+      { area: 'Área mental · Resolución de problemas', question: '¿Abordas los desafíos con creatividad, buscando soluciones efectivas?' },
+      { area: 'Área mental · Pensamiento flexible', question: '¿Estás dispuesto/a a considerar diferentes perspectivas y puntos de vista?' },
+      { area: 'Área física · Hidratación', question: '¿Tomas la cantidad de agua requerida para el buen funcionamiento de tu organismo?' },
+      { area: 'Área espiritual · Principios y creencias', question: '¿Vives de acuerdo con tus principios y creencias?' },
+      { area: 'Área social · Habilidades de comunicación', question: '¿Te comunicas de manera clara y asertiva con los demás?' },
+      { area: 'Área emocional · Tu presente', question: '¿Cómo te sientes con tu situación actual?' },
+      { area: 'Área espiritual · Propósito de vida', question: '¿Tienes un propósito de vida que te motiva e inspira?' },
+      { area: 'Área emocional · Empatía', question: '¿Comprendes situaciones de los demás sin compararlas con tu propia realidad?' },
+      { area: 'Área física · Sueño', question: '¿Duermes de 6 a 8 horas nocturnas y a oscuras?' },
+      { area: 'Área física · Descanso', question: '¿Te levantas descansado/a y con buen nivel de energía?' },
+      { area: 'Área mental · Autoestima', question: '¿Te consideras un ser humano valioso y que agregas valor a tu entorno?' },
+      { area: 'Área social · Contribución social', question: '¿Contribuyes al bienestar de tu comunidad, generando un impacto positivo?' },
+      { area: 'Área física · Alimentación', question: '¿Te alimentas de manera balanceada?' },
+      { area: 'Área emocional · Autorregulación emocional', question: '¿Gestionas tus emociones de manera saludable, aun en situaciones difíciles?' },
+      { area: 'Área social · Relaciones personales', question: '¿Mantienes relaciones sanas y significativas con familiares y amigos/as?' },
+      { area: 'Área física · Ejercicio físico', question: '¿Haces al menos 30 minutos de ejercicio 3 veces a la semana?' },
+      { area: 'Área mental · Mentalidad de crecimiento', question: '¿Crees en tu capacidad para aprender y crecer como persona?' },
+      { area: 'Área mental · Foco atencional', question: '¿Te concentras en el aquí y en el ahora?' },
+      { area: 'Área emocional · Resiliencia', question: '¿Has logrado superar situaciones difíciles de tu pasado?' },
+      { area: 'Área espiritual · Gratitud', question: '¿Te consideras una persona agradecida?' }
+    ];
+
+    const flipGrid = document.getElementById('flipGrid');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const progressFill = document.getElementById('progressFill');
+    const progressPill = document.getElementById('progressPill');
+    const statusPill = document.getElementById('statusPill');
+    const metaText = document.getElementById('metaText');
+    const tagText = document.getElementById('tagText');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageCopy = document.getElementById('stageCopy');
+
+    let deck = [];
+    let selectedIndex = null;
+    let revealedCount = 0;
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateProgress() {
+      const pct = (revealedCount / cards.length) * 100;
+      progressFill.style.width = `${pct}%`;
+      progressPill.textContent = `Progreso: ${revealedCount}/${cards.length}`;
+    }
+
+    function resetStageText() {
+      tagText.textContent = 'Área';
+      stageTitle.textContent = 'Selecciona una tarjeta del panel izquierdo';
+      stageTitle.className = 'stage-title area';
+      stageCopy.textContent = 'Las 25 tarjetas contienen las áreas de tu imagen original. Al primer clic verás el área en este panel. Al segundo clic sobre esa misma tarjeta, se volteará y aparecerá su pregunta correspondiente.';
+      metaText.textContent = 'Haz clic en una tarjeta. Primero se mostrará el área a la derecha. Haz clic otra vez en la misma tarjeta para voltearla y revelar su pregunta.';
+      statusPill.textContent = 'Estado: listo';
+    }
+
+    function buildGrid() {
+      flipGrid.innerHTML = '';
+      deck.forEach((item, index) => {
+        const card = document.createElement('button');
+        card.className = 'flip-card';
+        card.type = 'button';
+        card.dataset.index = index;
+        card.dataset.revealed = 'false';
+        card.innerHTML = `
+          <div class="flip-inner">
+            <div class="face front">${item.area.replace(' · ', '<br>')}</div>
+            <div class="face back">Pregunta revelada</div>
+          </div>
+        `;
+        card.addEventListener('click', () => onCardClick(card, index));
+        flipGrid.appendChild(card);
+      });
+    }
+
+    function clearActive() {
+      document.querySelectorAll('.flip-card').forEach(card => card.classList.remove('active'));
+    }
+
+    function onCardClick(card, index) {
+      const item = deck[index];
+      clearActive();
+      card.classList.add('active');
+
+      if (selectedIndex !== index) {
+        selectedIndex = index;
+        tagText.textContent = 'Área';
+        stageTitle.textContent = item.area;
+        stageTitle.className = 'stage-title area';
+        stageCopy.textContent = 'Haz clic otra vez sobre esta misma tarjeta para voltearla y revelar la pregunta en este panel.';
+        metaText.textContent = `Tarjeta ${index + 1} de ${cards.length}. Primera vista: área.`;
+        statusPill.textContent = 'Estado: viendo área';
+        return;
+      }
+
+      tagText.textContent = 'Pregunta';
+      stageTitle.textContent = item.question;
+      stageTitle.className = 'stage-title question';
+      stageCopy.textContent = 'Esta pregunta corresponde exactamente al área seleccionada. Puedes continuar con otra tarjeta cuando quieras.';
+      metaText.textContent = `Tarjeta ${index + 1} de ${cards.length}. Segunda vista: pregunta.`;
+      statusPill.textContent = 'Estado: pregunta revelada';
+
+      if (!card.classList.contains('flipped')) {
+        card.classList.add('flipped');
+      }
+
+      if (card.dataset.revealed === 'false') {
+        card.dataset.revealed = 'true';
+        revealedCount += 1;
+        updateProgress();
+      }
+
+      if (revealedCount === cards.length) {
+        statusPill.textContent = 'Estado: completado';
+        metaText.textContent = 'Ya revelaste las 25 preguntas. Puedes mezclar de nuevo o reiniciar.';
+      }
+    }
+
+    function startGame() {
+      deck = shuffle(cards);
+      selectedIndex = null;
+      revealedCount = 0;
+      updateProgress();
+      resetStageText();
+      buildGrid();
+      statusPill.textContent = 'Estado: tarjetas mezcladas';
+      metaText.textContent = 'Tarjetas mezcladas. Haz clic en cualquier área para comenzar.';
+    }
+
+    function resetGame() {
+      selectedIndex = null;
+      revealedCount = 0;
+      deck = shuffle(cards);
+      updateProgress();
+      resetStageText();
+      buildGrid();
+    }
+
+    shuffleBtn.addEventListener('click', startGame);
+    resetBtn.addEventListener('click', resetGame);
+
+    themeBtn.addEventListener('click', () => {
+      const body = document.body;
+      const dark = body.classList.contains('dark');
+      body.classList.toggle('dark', !dark);
+      body.classList.toggle('light', dark);
+      themeBtn.textContent = dark ? 'Modo oscuro' : 'Modo claro';
+    });
+
+    resetGame();
+
+    // Fondo interactivo para ambos modos
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let w = 0;
+    let h = 0;
+    let particles = [];
+    let mouse = { x: 0, y: 0, active: false };
+
+    function resizeCanvas() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      createParticles();
+    }
+
+    function createParticles() {
+      const count = Math.max(40, Math.min(110, Math.floor((w * h) / 18000)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: Math.random() * 2.1 + 1.2,
+        kind: Math.random() > 0.5 ? 'mint' : 'lav'
+      }));
+    }
+
+    function palette() {
+      const light = document.body.classList.contains('light');
+      return {
+        fadeA: light ? 'rgba(238,248,245,0.35)' : 'rgba(9,17,31,0.28)',
+        fadeB: light ? 'rgba(247,240,255,0.28)' : 'rgba(17,29,51,0.16)',
+        mint: light ? 'rgba(111,232,191,0.70)' : 'rgba(159,244,218,0.92)',
+        lav: light ? 'rgba(182,132,244,0.70)' : 'rgba(217,184,255,0.92)',
+        mintLine: light ? 'rgba(111,232,191,0.18)' : 'rgba(111,232,191,0.16)',
+        lavLine: light ? 'rgba(182,132,244,0.18)' : 'rgba(182,132,244,0.16)',
+        mixLine: light ? 'rgba(125,145,170,0.10)' : 'rgba(225,230,255,0.08)'
+      };
+    }
+
+    function drawParticle(p, colors) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.kind === 'mint' ? colors.mint : colors.lav;
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = p.kind === 'mint' ? colors.mint : colors.lav;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    function connectParticles(colors) {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i];
+          const b = particles[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            const alpha = 1 - dist / 120;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.lineWidth = 1;
+            if (a.kind === b.kind) {
+              ctx.strokeStyle = a.kind === 'mint'
+                ? colors.mintLine.replace(/0\.[0-9]+\)/, `${(alpha * 0.9).toFixed(2)})`)
+                : colors.lavLine.replace(/0\.[0-9]+\)/, `${(alpha * 0.9).toFixed(2)})`);
+            } else {
+              ctx.strokeStyle = colors.mixLine.replace(/0\.[0-9]+\)/, `${(alpha * 0.9).toFixed(2)})`);
+            }
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      const colors = palette();
+      ctx.clearRect(0, 0, w, h);
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, colors.fadeA);
+      g.addColorStop(1, colors.fadeB);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      particles.forEach(p => {
+        if (mouse.active) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 180) {
+            p.vx += dx * 0.000018;
+            p.vy += dy * 0.000018;
+          }
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x <= 0 || p.x >= w) p.vx *= -1;
+        if (p.y <= 0 || p.y >= h) p.vy *= -1;
+
+        p.x = Math.max(0, Math.min(w, p.x));
+        p.y = Math.max(0, Math.min(h, p.y));
+
+        drawParticle(p, colors);
+      });
+
+      connectParticles(colors);
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('mousemove', e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    });
+    window.addEventListener('mouseleave', () => { mouse.active = false; });
+    window.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      if (!t) return;
+      mouse.x = t.clientX;
+      mouse.y = t.clientY;
+      mouse.active = true;
+    }, { passive: true });
+    window.addEventListener('touchend', () => { mouse.active = false; });
+
+    resizeCanvas();
+    animate();
+  </script>
+</body>
+</html>
